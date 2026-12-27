@@ -215,7 +215,7 @@ const menuSlots = (slot: SlotFactory<MenuState, MenuApi>) => ({
           "aria-disabled": disabled ? "true" : undefined,
           "data-disabled": disabled ? "" : undefined,
           "aria-keyshortcuts": props.shortcut
-            ? ariaKeyshortcuts(props.shortcut, state.apple)
+            ? ariaKeyshortcuts(props.shortcut, state.apple) || undefined
             : undefined,
         }
       }
@@ -228,7 +228,7 @@ const menuSlots = (slot: SlotFactory<MenuState, MenuApi>) => ({
         }),
         "data-disabled": props.disabled ? "" : undefined,
         "aria-keyshortcuts": props.shortcut
-          ? ariaKeyshortcuts(props.shortcut, state.apple)
+          ? ariaKeyshortcuts(props.shortcut, state.apple) || undefined
           : undefined,
       }
     },
@@ -672,7 +672,7 @@ const menuSlots = (slot: SlotFactory<MenuState, MenuApi>) => ({
       "data-pending": state.pending.includes(key) ? "" : undefined,
       "data-destructive": props.destructive ? "" : undefined,
       "aria-keyshortcuts": props.shortcut
-        ? ariaKeyshortcuts(props.shortcut, state.apple)
+        ? ariaKeyshortcuts(props.shortcut, state.apple) || undefined
         : undefined,
     }),
     on: hoverItem,
