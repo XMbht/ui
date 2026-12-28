@@ -618,6 +618,8 @@ const layerParts = new WeakMap<Layer, HTMLElement[]>()
 // Each shown layer's popup with what holds it, like a sheet's viewport.
 const layerHosts = new WeakMap<Layer, HTMLElement>()
 const freezing = new WeakSet<Layer>()
+// Modal popups that are drawn and haven't made the page behind them inert yet.
+const unfrozen = new WeakSet<HTMLElement>()
 // Shows a layer's popup again from the start, when it sits inside an element:
 // its content does where the app renders it, or its trigger does.
 const showsAgain = new WeakMap<
@@ -638,6 +640,8 @@ function above(layer: Layer, modal: Layer) {
   }
   return false
 }
+
+const freezesSoon = (el: Element) => unfrozen.has(el as HTMLElement)
 
 function createPopupLayer<
   State extends { open: boolean; mounted: boolean },
@@ -1480,6 +1484,7 @@ function createPopupLayer<
       releaseInert = releaseOwnInert = inert
     }
     const thawPage = () => {
+      unfrozen.delete(el)
       pendingFreeze?.()
       releaseOwnInert?.()
       releaseLock?.()
@@ -1492,9 +1497,11 @@ function createPopupLayer<
       // Both restyle the whole page, which on a phone takes longer than drawing
       // the popup. So they wait until the popup has painted, or until a Tab,
       // which from the body or the page would otherwise reach the page.
+      unfrozen.add(el)
       const freezeDeferred = () => {
         pendingFreeze?.()
         pendingFreeze = undefined
+        unfrozen.delete(el)
         if (!store.get().open) {
           return
         }
@@ -2171,6 +2178,7 @@ export {
   disabledTriggerAttrs,
   firstUsable,
   focusableSelector,
+  freezesSoon,
   initialFocusPlan,
   type Modal,
   modalTriple,
