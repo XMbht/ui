@@ -1,4 +1,5 @@
 import { resolve } from "node:path"
+import { pathToFileURL } from "node:url"
 import type { Plugin } from "vite"
 
 // Answers `/__ssr?fixture=<name>&framework=solid&…` with the fixture's server HTML. The
@@ -52,7 +53,9 @@ function solidSsr(): Plugin {
     },
     configurePreviewServer(preview) {
       const built = resolve(preview.config.root, "dist-ssr", "solid.js")
-      preview.middlewares.use(handle(() => import(built) as Promise<Renderer>))
+      preview.middlewares.use(
+        handle(() => import(pathToFileURL(built).href) as Promise<Renderer>)
+      )
     },
   }
 }

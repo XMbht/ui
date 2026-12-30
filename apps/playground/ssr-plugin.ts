@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http"
 import path from "node:path"
+import { pathToFileURL } from "node:url"
 import type { Plugin } from "vite"
 
 // Answers /__ssr?fixture=<name>&framework=<name>&url=<page url> with the
@@ -75,7 +76,9 @@ function ssrFixtures() {
           "dist-ssr",
           `${path.basename(entry, path.extname(entry))}.js`
         )
-      server.middlewares.use(handle((entry) => import(built(entry))))
+      server.middlewares.use(
+        handle((entry) => import(pathToFileURL(built(entry)).href))
+      )
     },
   } satisfies Plugin
 }

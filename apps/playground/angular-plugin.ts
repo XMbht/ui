@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
-import type { Plugin } from "vite"
+import { normalizePath, type Plugin } from "vite"
 
 type Babel = {
   transformAsync: (
@@ -13,7 +13,7 @@ type Babel = {
 // the `dev` and `build` scripts do first, into node_modules/.angular. Angular's
 // own packages ship partly compiled, so its linker finishes them.
 function compiledAngular(): Plugin {
-  const repo = path.resolve(import.meta.dirname, "../..")
+  const repo = normalizePath(path.resolve(import.meta.dirname, "../.."))
   const out = path.join(import.meta.dirname, "node_modules/.angular")
   return {
     name: "compiled-angular",
