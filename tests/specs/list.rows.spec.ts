@@ -159,6 +159,18 @@ test.describe("chips that collapse", { tag: "@enhancement" }, () => {
     expect(count.x + count.width).toBeLessThanOrEqual(box.x + box.width)
   })
 
+  test("chips collapse as soon as all the items are selected", async ({
+    page,
+    open,
+  }) => {
+    await open("combobox", { multiple: "", overflow: "", "select-all": "" })
+    await page.getByRole("combobox", { name: "Country" }).click()
+    await option(page, "Select all").click()
+    await expect(page.getByText(/^\+\d more$/)).toBeVisible()
+    await expect(chip(page, "Argentina")).toBeVisible()
+    await expect(chip(page, "Germany")).toBeHidden()
+  })
+
   test("removing chips brings the hidden ones back, and the count goes", async ({
     page,
     open,

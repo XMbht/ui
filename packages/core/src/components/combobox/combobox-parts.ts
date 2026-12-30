@@ -949,7 +949,6 @@ const comboboxChips = /* @__PURE__ */ (() => ({
             overflow: el,
             input: api.internal.inputElement,
             report: api.internal.setVisibleChips,
-            subscribe: store.subscribe,
           })
         })
         // Web components without their own content show the count.

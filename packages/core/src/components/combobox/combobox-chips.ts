@@ -52,20 +52,21 @@ function bindChipsOverflow(
     overflow,
     input,
     report,
-    subscribe,
   }: {
     chips: () => HTMLElement[]
     overflow: HTMLElement
     input: () => HTMLElement | undefined
     report: (visible: number | null) => void
-    subscribe: (listener: () => void) => () => void
   }
 ) {
-  if (typeof ResizeObserver === "undefined") {
+  if (
+    typeof ResizeObserver === "undefined" ||
+    typeof MutationObserver === "undefined"
+  ) {
     return () => {}
   }
   const widths = new WeakMap<Element, number>()
-  const observed = new Set<Element>()
+  let observed = new Set<Element>()
   let available = 0
   let frame = 0
 
@@ -92,8 +93,8 @@ function bindChipsOverflow(
     schedule()
   })
 
-  function observe() {
-    const current = new Set<Element>([container, overflow, ...chips()])
+  function observe(list: HTMLElement[]) {
+    const current = new Set<Element>([container, overflow, ...list])
     for (const el of current) {
       if (!observed.has(el)) {
         observer.observe(el, { box: "border-box" })
@@ -104,15 +105,13 @@ function bindChipsOverflow(
         observer.unobserve(el)
       }
     }
-    observed.clear()
-    for (const el of current) {
-      observed.add(el)
-    }
+    observed = current
   }
 
   function decide() {
     frame = 0
     const list = chips()
+    observe(list)
     const style = getComputedStyle(container)
     const field = input()
     const visible = chipsThatFit({
@@ -125,23 +124,13 @@ function bindChipsOverflow(
     report(visible >= list.length ? null : visible)
   }
 
-  observe()
-  // Chips come and go with the value.
-  let seen = chips()
-  const unsubscribe = subscribe(() => {
-    const next = chips()
-    if (
-      next.length === seen.length &&
-      next.every((el, index) => el === seen[index])
-    ) {
-      return
-    }
-    seen = next
-    observe()
-    schedule()
-  })
+  observe(chips())
+  // The value can change before the chips render, and parts can bind a
+  // microtask after insertion. Read the bound chips in the next frame.
+  const changes = new MutationObserver(schedule)
+  changes.observe(container, { childList: true, subtree: true })
   return () => {
-    unsubscribe()
+    changes.disconnect()
     observer.disconnect()
     cancelAnimationFrame(frame)
   }
